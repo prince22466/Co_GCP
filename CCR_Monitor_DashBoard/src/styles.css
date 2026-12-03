@@ -1,0 +1,24 @@
+.block-container { max-width: 1440px; padding-top: 1.5rem; padding-bottom: 3rem; }
+.ccr-header-title { font-size: 1.75rem; font-weight: 600; color: #1a1c1f; margin: 0 0 0.75rem 0; letter-spacing: -0.01em; }
+.ccr-toolbar, .ccr-trade-banner {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: #edf5f8; border: 1px solid #d2e3e8; border-radius: 10px; padding: 11px 16px; color: #244a60;
+}
+.ccr-toolbar { margin-bottom: 0.75rem; }
+.ccr-trade-banner { font-size: 13px; margin-top: 0.25rem; }
+.ccr-live { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+.ccr-live b { font-size: 11px; letter-spacing: 0.08em; color: #22736b; }
+.ccr-dot { width: 9px; height: 9px; border-radius: 50%; background: #8d9caa; display: inline-block; }
+.ccr-dot.pulse { background: #159d76; box-shadow: 0 0 0 4px #19a87b33; }
+.ccr-scope { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #767676; line-height: 1.5; margin: 0.35rem 0 0.75rem 0; }
+.ccr-kpi-card { background: #fff; border: 1px solid #ededed; border-radius: 16px; padding: 16px 18px; height: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.015); }
+.ccr-kpi-title { font-size: 13px; font-weight: 500; color: #767676; margin-bottom: 6px; }
+.ccr-kpi-value { font-size: 28px; font-weight: 600; color: #1a1c1f; font-variant-numeric: tabular-nums; line-height: 1.2; margin-bottom: 6px; }
+.ccr-kpi-comp { font-size: 12px; color: #555e68; font-weight: 500; margin-bottom: 6px; }
+.ccr-kpi-desc { font-size: 11px; color: #8f8f8f; line-height: 1.4; }
+.ccr-panel-title { font-size: 16px; font-weight: 600; color: #1a1c1f; margin: 0 0 8px 0; }
+.ccr-alert-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px 0; }
+.ccr-badge { font-size: 11px; padding: 3px 8px; border-radius: 5px; font-weight: 600; white-space: nowrap; display: inline-block; }
+.ccr-badge.breach { background: #fce5e4; color: #a5232d; }
+.ccr-badge.watch { background: #fff1d4; color: #98630a; }
+.ccr-section-heading { font-size: 18px; font-weight: 600; color: #1a1c1f; margin: 1.5rem 0 0.5rem 0; }
