@@ -1,0 +1,46 @@
+config {
+  type: "view",
+  schema: "staging",
+  description: "Cleaned and standardized sensor telemetry records with calibrated readings",
+  columns: {
+    sensor_id: "Unique device or sensor identifier",
+    reading_timestamp: "Timestamp when telemetry was recorded",
+    metric_type: "Type of metric recorded (e.g. temperature, vibration, throughput)",
+    metric_value: "Recorded numeric metric value",
+    battery_pct: "Remaining battery percentage level",
+    firmware_version: "Device firmware build version string",
+    metadata_loaded_at: "Audit timestamp of pipeline execution"
+  },
+  assertions: {
+    uniqueKey: ["sensor_id", "reading_timestamp"],
+    nonNull: ["sensor_id", "reading_timestamp", "metric_value"]
+  }
+}
+
+WITH cleaned_telemetry AS (
+  SELECT
+    ${helpers.cleanString("sensor_id")} AS sensor_id,
+    COALESCE(
+      SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%E*S', TRIM(timestamp)),
+      SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', TRIM(timestamp)),
+      SAFE_CAST(TRIM(timestamp) AS TIMESTAMP)
+    ) AS reading_timestamp,
+    ${helpers.cleanString("metric_type")} AS metric_type,
+    SAFE_CAST(TRIM(metric_value) AS FLOAT64) AS metric_value,
+    SAFE_CAST(TRIM(battery_pct) AS FLOAT64) AS battery_pct,
+    ${helpers.cleanString("firmware_version")} AS firmware_version
+  FROM ${ref("raw_sensor_telemetry")}
+  WHERE sensor_id IS NOT NULL
+)
+
+SELECT
+  sensor_id,
+  reading_timestamp,
+  metric_type,
+  metric_value,
+  battery_pct,
+  firmware_version,
+  ${helpers.auditColumns()}
+FROM cleaned_telemetry
+WHERE reading_timestamp IS NOT NULL
+

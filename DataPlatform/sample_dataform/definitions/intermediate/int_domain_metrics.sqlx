@@ -1,0 +1,29 @@
+config {
+  type: "view",
+  schema: "intermediate",
+  description: "Domain-level aggregated daily performance and financial throughput metrics",
+  columns: {
+    metric_date: "Calendar date of the observed metrics",
+    category: "Business classification domain",
+    entity_name: "Source terminal or entity name",
+    record_count: "Total count of processed records",
+    total_amount_usd: "Sum of monetary transaction volume in USD",
+    avg_latency_ms: "Average processing latency in milliseconds",
+    p95_latency_ms: "Estimated 95th percentile processing latency in milliseconds"
+  }
+}
+
+SELECT
+  DATE(event_timestamp) AS metric_date,
+  category,
+  entity_name,
+  COUNT(1) AS record_count,
+  ROUND(SUM(amount_usd), 2) AS total_amount_usd,
+  ROUND(AVG(processing_time_ms), 2) AS avg_latency_ms,
+  APPROX_QUANTILES(processing_time_ms, 100)[OFFSET(95)] AS p95_latency_ms
+FROM ${ref("stg_transactions")}
+GROUP BY
+  metric_date,
+  category,
+  entity_name
+

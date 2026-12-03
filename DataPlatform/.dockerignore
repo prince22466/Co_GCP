@@ -1,0 +1,15 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.git
+.gitignore
+.dockerignore
+.system_generated
+scratch
+test_*.py
+run_verify.py
+inspect_tabs.py
+*.png
+

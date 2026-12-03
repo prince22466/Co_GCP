@@ -1,0 +1,12 @@
+config {
+  type: "assertion",
+  schema: "dataform_assertions",
+  description: "Quality rule asserting that transaction amounts are non-negative"
+}
+
+SELECT
+  record_id,
+  amount_usd
+FROM ${ref("stg_transactions")}
+WHERE amount_usd < 0
+

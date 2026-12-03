@@ -1,0 +1,35 @@
+config {
+  type: "table",
+  bigquery: {
+    partitionBy: "metric_date",
+    clusterBy: ["category"]
+  },
+  description: "Production mart summarizing daily domain performance, revenue throughput, and latency SLA metrics",
+  columns: {
+    metric_date: "Partition key representing calendar date of the metrics",
+    category: "Clustered domain category (e.g. Financial Transactions, Inventory)",
+    active_entities_count: "Distinct count of participating entities/terminals",
+    total_records: "Aggregated volume of records processed",
+    total_revenue_usd: "Aggregated financial throughput in USD",
+    avg_latency_ms: "Average processing latency across domain records",
+    sla_breach_risk: "Flag indicating whether P95 latency exceeded the 20ms SLA threshold",
+    created_at: "Pipeline batch execution timestamp"
+  }
+}
+
+SELECT
+  metric_date,
+  category,
+  COUNT(DISTINCT entity_name) AS active_entities_count,
+  SUM(record_count) AS total_records,
+  ROUND(SUM(total_amount_usd), 2) AS total_revenue_usd,
+  ROUND(AVG(avg_latency_ms), 2) AS avg_latency_ms,
+  CASE
+    WHEN MAX(p95_latency_ms) > 20.0 THEN TRUE
+    ELSE FALSE
+  END AS sla_breach_risk,
+  CURRENT_TIMESTAMP() AS created_at
+FROM ${ref("int_domain_metrics")}
+GROUP BY
+  metric_date,
+  category

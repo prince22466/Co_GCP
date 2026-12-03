@@ -1,0 +1,33 @@
+config {
+  type: "incremental",
+  schema: "marts",
+  bigquery: {
+    partitionBy: "DATE(event_timestamp)",
+    clusterBy: ["category"]
+  },
+  uniqueKey: ["record_id"],
+  description: "Incremental fact table tracking all validated transactions with watermark lookback",
+  columns: {
+    record_id: "Unique transaction identifier",
+    event_timestamp: "Timestamp when transaction occurred",
+    category: "Domain category",
+    entity_name: "Source entity",
+    amount_usd: "Transaction amount in USD",
+    processing_time_ms: "Processing time in milliseconds",
+    sync_status: "Synchronization status",
+    metadata_loaded_at: "Audit load timestamp"
+  }
+}
+
+SELECT
+  record_id,
+  event_timestamp,
+  category,
+  entity_name,
+  amount_usd,
+  processing_time_ms,
+  sync_status,
+  metadata_loaded_at
+FROM ${ref("stg_transactions")}
+${when(incremental(), `WHERE event_timestamp > (SELECT MAX(event_timestamp) FROM ${self()})`)}
+

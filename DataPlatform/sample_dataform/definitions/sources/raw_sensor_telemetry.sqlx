@@ -1,0 +1,8 @@
+config {
+  type: "declaration",
+  database: "sample-project-analytics",
+  schema: "raw_data",
+  name: "raw_sensor_telemetry",
+  description: "Raw incoming IoT sensor telemetry and gateway performance logs"
+}
+

@@ -1,0 +1,33 @@
+config {
+  type: "test",
+  dataset: "fct_daily_domain_summary"
+}
+
+input "int_domain_metrics" {
+  SELECT
+    DATE('2026-11-10') AS metric_date,
+    'Financial Transactions' AS category,
+    'Branch-Boston-POS' AS entity_name,
+    10 AS record_count,
+    1420.50 AS total_amount_usd,
+    14.2 AS avg_latency_ms,
+    18.5 AS p95_latency_ms
+  UNION ALL
+  SELECT
+    DATE('2026-11-10') AS metric_date,
+    'Financial Transactions' AS category,
+    'Branch-Chicago-ATM' AS entity_name,
+    5 AS record_count,
+    850.00 AS total_amount_usd,
+    16.0 AS avg_latency_ms,
+    22.5 AS p95_latency_ms
+}
+
+SELECT
+  DATE('2026-11-10') AS metric_date,
+  'Financial Transactions' AS category,
+  2 AS active_entities_count,
+  15 AS total_records,
+  2270.50 AS total_revenue_usd,
+  15.1 AS avg_latency_ms,
+  TRUE AS sla_breach_risk

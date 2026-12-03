@@ -1,0 +1,49 @@
+config {
+  type: "view",
+  schema: "staging",
+  description: "Cleaned and standardized transactions with validated timestamps and typed monetary values",
+  columns: {
+    record_id: "Unique primary identifier of the transaction record",
+    event_timestamp: "Normalized UTC event timestamp",
+    category: "Business classification domain (e.g. Financial Transactions, Inventory)",
+    entity_name: "Source entity or terminal identifier",
+    amount_usd: "Monetary value in USD, validated as non-negative numeric",
+    processing_time_ms: "Processing latency in milliseconds",
+    sync_status: "Synchronization status flag",
+    metadata_loaded_at: "Audit timestamp of pipeline execution"
+  },
+  assertions: {
+    uniqueKey: ["record_id"],
+    nonNull: ["record_id", "event_timestamp"]
+  }
+}
+
+WITH cleaned_source AS (
+  SELECT
+    ${helpers.cleanString("record_id")} AS record_id,
+    COALESCE(
+      SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%E*S', TRIM(timestamp)),
+      SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', TRIM(timestamp)),
+      SAFE_CAST(TRIM(timestamp) AS TIMESTAMP)
+    ) AS event_timestamp,
+    ${helpers.cleanString("category")} AS category,
+    ${helpers.cleanString("entity_name")} AS entity_name,
+    SAFE_CAST(TRIM(amount_usd) AS NUMERIC) AS amount_usd,
+    SAFE_CAST(TRIM(processing_time_ms) AS FLOAT64) AS processing_time_ms,
+    ${helpers.cleanString("status")} AS sync_status
+  FROM ${ref("raw_transactions")}
+  WHERE record_id IS NOT NULL
+)
+
+SELECT
+  record_id,
+  event_timestamp,
+  category,
+  entity_name,
+  COALESCE(amount_usd, 0.0) AS amount_usd,
+  processing_time_ms,
+  sync_status,
+  ${helpers.auditColumns()}
+FROM cleaned_source
+WHERE event_timestamp IS NOT NULL
+
